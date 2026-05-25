@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model BudgetPlanOpex {
+  id                    String            @id @default(uuid())
+  displayId             String            @unique @map("display_id")
+  year                  Int
+  coa                   String
+  category              String
+  component             String
+  budgetPlanAmount      BigInt            @map("budget_plan_amount")
+  budgetRealisasiAmount BigInt            @map("budget_realisasi_amount")
+  budgetRemainingAmount BigInt            @map("budget_remaining_amount")
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+  transactions          TransactionOpex[]
+
+  @@map("budget_plan_opex")
+}
+
+model TransactionOpex {
+  id               String         @id @default(uuid())
+  budgetPlanOpexId String         @map("budget_plan_opex_id")
+  vendor           String
+  requester        String
+  prNumber         String?        @map("pr_number")
+  poType           String?        @map("po_type")
+  poNumber         String?        @map("po_number")
+  documentGr       String?        @map("document_gr")
+  description      String
+  qty              Int
+  amount           BigInt
+  submissionDate   DateTime?      @map("submission_date")
+  approvedDate     DateTime?      @map("approved_date")
+  deliveryDate     DateTime?      @map("delivery_date")
+  oc               String?        @map("o_c")
+  ccLob            String?        @map("cc_lob")
+  coa              String
+  status           String
+  notes            String?
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  displayId        String         @unique @map("display_id")
+  budgetPlan       BudgetPlanOpex @relation(fields: [budgetPlanOpexId], references: [id])
+
+  @@map("transaction_opex")
+}
+
+model BudgetPlanCapex {
+  id                    String             @id @default(uuid())
+  year                  Int
+  itemCode              String             @map("item_code")
+  itemDescription       String             @map("item_description")
+  itemRemark            String?            @map("item_remark")
+  budgetPlanAmount      BigInt             @map("budget_plan_amount")
+  budgetRealisasiAmount BigInt             @map("budget_realisasi_amount")
+  budgetRemainingAmount BigInt             @map("budget_remaining_amount")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+  budgetDisplayId       String             @unique @map("budget_display_id")
+  noCapex               String?            @map("no_capex")
+  transactions          TransactionCapex[]
+
+  @@map("budget_plan_capex")
+}
+
+model TransactionCapex {
+  id                   String          @id @default(uuid())
+  budgetPlanCapexId    String          @map("budget_plan_capex_id")
+  vendor               String
+  requester            String
+  projectCode          String?         @map("project_code")
+  noUi                 String?         @map("no_ui")
+  prNumber             String?         @map("pr_number")
+  poType               String?         @map("po_type")
+  poNumber             String?         @map("po_number")
+  documentGr           String?         @map("document_gr")
+  description          String
+  assetNumber          String?         @map("asset_number")
+  qty                  Int
+  amount               BigInt
+  submissionDate       DateTime?       @map("submission_date")
+  approvedDate         DateTime?       @map("approved_date")
+  oc                   String?         @map("o_c")
+  ccLob                String?         @map("cc_lob")
+  status               String
+  notes                String?
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+  transactionDisplayId String          @unique @map("transaction_display_id")
+  deliveryStatus       String?         @map("delivery_status")
+  budgetPlan           BudgetPlanCapex @relation(fields: [budgetPlanCapexId], references: [id])
+
+  @@map("transaction_capex")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username                String    @unique @db.VarChar(50)
+  full_name               String    @db.VarChar(100)
+  role                    String    @db.VarChar(20)
+  status                  String    @db.VarChar(20)
+  password_hash           String
+  force_change_password   Boolean   @default(true)
+  password_expires_at     DateTime? @db.Timestamp(6)
+  last_password_change_at DateTime? @db.Timestamp(6)
+  last_login_at           DateTime? @db.Timestamp(6)
+  login_attempt_failed    Int       @default(0)
+  created_at              DateTime  @default(now()) @db.Timestamp(6)
+  updated_at              DateTime  @default(now()) @db.Timestamp(6)
+  created_by              String?   @db.Uuid
+  updated_by              String?   @db.Uuid
+
+  @@index([role], map: "idx_users_role")
+  @@index([status], map: "idx_users_status")
+}
