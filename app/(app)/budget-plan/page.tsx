@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FileText, Briefcase, TrendingUp, Wallet, Download } from "lucide-react";
+import { FileText, Briefcase, TrendingUp, Wallet, Download, Upload } from "lucide-react";
 import { BudgetPlanOpex, BudgetPlanCapex } from "@prisma/client";
 
 import SummaryCard from "@/components/ui/SummaryCard";
@@ -21,6 +21,8 @@ import TransactionDetailCapexModal from "@/components/modal/TransactionDetailCap
 import InputTransactionModal from "@/components/modal/InputTransactionModal";
 import InputTransactionCapexModal from "@/components/modal/InputTransactionCapexModal";
 import ExportColumnModal from "@/components/ui/ExportColumnModal";
+import ImportBudgetPlanOpexModal from "@/components/modal/ImportBudgetPlanOpexModal";
+import ImportBudgetPlanCapexModal from "@/components/modal/ImportBudgetPlanCapexModal";
 
 import {
   exportToExcel,
@@ -61,6 +63,8 @@ function OpexTab() {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportRows, setExportRows] = useState<BudgetPlanRow[]>([]);
   const [exportLoading, setExportLoading] = useState(false);
+
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
   async function fetchData() {
     const params = new URLSearchParams({
@@ -157,14 +161,23 @@ function OpexTab() {
 
       <div className="flex items-center justify-between">
         <p className="text-xs text-gray-400 font-medium">Showing {rows.length} of {total} entries</p>
-        <button
-          onClick={handleOpenExport}
-          disabled={exportLoading || total === 0}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors"
-        >
-          <Download className="w-3.5 h-3.5" />
-          {exportLoading ? "Loading..." : "Export Excel"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setImportModalOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-xl transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Import
+          </button>
+          <button
+            onClick={handleOpenExport}
+            disabled={exportLoading || total === 0}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            {exportLoading ? "Loading..." : "Export Excel"}
+          </button>
+        </div>
       </div>
 
       <BudgetPlanTable
@@ -183,6 +196,13 @@ function OpexTab() {
         columns={BUDGET_PLAN_OPEX_COLUMNS}
         title="Export Budget Plan OPEX"
         rowCount={exportRows.length}
+      />
+
+      <ImportBudgetPlanOpexModal
+        open={importModalOpen}
+        year={appliedFilters.year ?? String(new Date().getFullYear())}
+        onClose={() => setImportModalOpen(false)}
+        onSuccess={() => { setImportModalOpen(false); fetchData(); }}
       />
 
       <CreateBudgetPlanModal open={openCreate} onClose={() => setOpenCreate(false)} onSuccess={() => { fetchData(); }} />
@@ -215,6 +235,9 @@ function CapexTab() {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportRows, setExportRows] = useState<BudgetPlanCapexRow[]>([]);
   const [exportLoading, setExportLoading] = useState(false);
+
+  // ── Import state ──
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
   async function fetchData() {
     const params = new URLSearchParams({
@@ -314,14 +337,26 @@ function CapexTab() {
 
       <div className="flex items-center justify-between">
         <p className="text-xs text-gray-400 font-medium">Showing {rows.length} of {total} entries</p>
-        <button
-          onClick={handleOpenExport}
-          disabled={exportLoading || total === 0}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors"
-        >
-          <Download className="w-3.5 h-3.5" />
-          {exportLoading ? "Loading..." : "Export Excel"}
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Import button */}
+          <button
+            onClick={() => setImportModalOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-xl transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Import
+          </button>
+
+          {/* Export button */}
+          <button
+            onClick={handleOpenExport}
+            disabled={exportLoading || total === 0}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            {exportLoading ? "Loading..." : "Export Excel"}
+          </button>
+        </div>
       </div>
 
       <BudgetPlanCapexTable
@@ -340,6 +375,14 @@ function CapexTab() {
         columns={BUDGET_PLAN_CAPEX_COLUMNS}
         title="Export Budget Plan CAPEX"
         rowCount={exportRows.length}
+      />
+
+      {/* Import Modal */}
+      <ImportBudgetPlanCapexModal
+        open={importModalOpen}
+        year={appliedFilters.year ?? String(new Date().getFullYear())}
+        onClose={() => setImportModalOpen(false)}
+        onSuccess={() => { setImportModalOpen(false); fetchData(); }}
       />
 
       <CreateBudgetPlanCapexModal open={openCreate} onClose={() => setOpenCreate(false)} onSuccess={() => { fetchData(); }} />
